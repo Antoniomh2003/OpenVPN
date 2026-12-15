@@ -112,22 +112,75 @@ Al consultar nuestra IP pública en Internet con la VPN activa, comprobamos que 
   <p><em>Figura 3: Comprobación de la IP pública de salida a través del servidor VPN 🇨🇦 (<code>144.217.253.149</code>).</em></p>
 </div>
 
-### 2. Asignación de IP privada en la interfaz virtual (`tun1`)
+### 2. Comparativa antes y después en el equipo (`ip a`): `eno1` vs `tun1`
 
-Ejecutando `ip a` en la terminal del equipo se verifica que OpenVPN ha levantado la interfaz virtual punto a punto **`tun1`** (`POINTOPOINT`, `UP`, `LOWER_UP`), asignando al PC una dirección IP privada propia dentro de la red VPN sin eliminar la IP local de la tarjeta física:
+Al ejecutar `ip a` antes y después de activar la VPN, observamos cómo la interfaz física del equipo (`eno1`) mantiene su configuración en la red local, mientras que OpenVPN levanta una **nueva interfaz virtual punto a punto (`tun1`)** con una IP privada propia dentro del túnel VPN:
+
+#### Antes de la VPN — Interfaz física (`eno1`)
+
+<div align="center">
+  <img src="./img/interfaz-eno1-antes-vpn.png" alt="Salida de ip a antes de activar la VPN mostrando la interfaz física eno1 con la IP 172.26.20.6/16" width="800">
+  <p><em>Figura 4: Interfaz de red local <code>eno1</code> antes de conectarse a la VPN (<code>172.26.20.6/16</code>).</em></p>
+</div>
+
+#### Después de la VPN — Nueva interfaz virtual (`tun1`)
 
 <div align="center">
   <img src="./img/interfaz-tun1-ip.png" alt="Salida del comando ip a mostrando la interfaz virtual tun1 con la IP 10.102.129.178" width="800">
-  <p><em>Figura 4: Interfaz virtual <code>tun1</code> creada por OpenVPN en el equipo cliente.</em></p>
+  <p><em>Figura 5: Nueva interfaz virtual <code>tun1</code> creada por OpenVPN tras activar el túnel (<code>10.102.129.178</code>).</em></p>
 </div>
 
-| Parámetro observado | Valor | Significado |
+| Característica | Antes de la VPN (`eno1`) | Con la VPN activa (`tun1`) |
 | :--- | :--- | :--- |
-| **IP pública de salida** | `144.217.253.149` | Dirección IP pública del servidor VPNBook (🇨🇦 Canadá) |
-| **Interfaz virtual** | `tun1` | Interfaz túnel de capa 3 (`POINTOPOINT`, MTU `1500`) |
-| **IP privada del PC (VPN)** | `10.102.129.178` | Dirección IPv4 asignada dinámicamente a nuestro equipo dentro del túnel |
-| **Peer (extremo remoto)** | `10.102.129.177/32` | Dirección del extremo del servidor VPN en el túnel punto a punto |
-| **IPv6 Link-Local** | `fe80::535d:7c8d:e5cf:dacb/64` | Dirección de enlace local generada para la interfaz `tun1` |
+| **Tipo de interfaz** | Ethernet física (`BROADCAST, MULTICAST`) | Túnel virtual de capa 3 (`POINTOPOINT, NOARP`) |
+| **Dirección MAC** | `f4:b5:20:40:51:a4` | Ninguna (`link/none`, trabaja en capa 3) |
+| **Dirección IPv4** | `172.26.20.6/16` (red local DHCP) | `10.102.129.178` (`peer 10.102.129.177/32`) |
+| **Dirección IPv6 Link-Local** | `fe80::f6b5:20ff:fe40:51a4/64` | `fe80::535d:7c8d:e5cf:dacb/64` |
+| **IP pública de salida** | IP pública del router/ISP local | `144.217.253.149` (🇨🇦 VPNBook Canadá) |
+
+### 3. Pruebas de conectividad y latencia (`ping`)
+
+Para comprobar tanto la **resolución DNS** como la **conectividad directa por IP** a través del túnel VPN, se realizan dos pruebas de `ping`:
+
+#### a) Conectividad con resolución de nombres (`google.es`)
+
+<div align="center">
+  <img src="./img/prueba-ping-vpn.png" alt="Prueba de conectividad con ping -c 4 google.es a través de la VPN" width="800">
+  <p><em>Figura 6: Resultado de <code>ping -c 4 google.es</code> con la VPN 🇨🇦 activa.</em></p>
+</div>
+
+#### b) Conectividad directa por dirección IP (`1.1.1.1`)
+
+<div align="center">
+  <img src="./img/prueba-ping-1111.png" alt="Prueba de conectividad con ping -c 4 1.1.1.1 a través de la VPN" width="800">
+  <p><em>Figura 7: Resultado de <code>ping -c 4 1.1.1.1</code> (Cloudflare DNS) con la VPN 🇨🇦 activa.</em></p>
+</div>
+
+| Destino | Paquetes (Env. / Rec.) | Pérdida | Latencia (`min / avg / max`) | Observación |
+| :--- | :---: | :---: | :---: | :--- |
+| `google.es` (`142.251.107.94`) | 4 / 3 | `25%` | `140.6 / 958.0 / 1872.0 ms` | Resolución DNS y salida a Internet correctas |
+| `1.1.1.1` (Cloudflare) | 4 / 4 | `0%` | `822.2 / 2104.6 / 2904.6 ms` | Conectividad IP directa estable (`0%` pérdida) |
+
+> [!NOTE]
+> El aumento de latencia observado en ambas pruebas es el comportamiento esperado al enrutar el tráfico hasta un servidor público gratuito en 🇨🇦 Canadá a través de **TCP/443**, debido a la distancia geográfica, el cifrado del túnel y la carga compartida del servidor.
+
+### 4. Geolocalización de la IP pública por terminal (`curl`)
+
+Mediante `curl ifconfig.me` y `curl ipinfo.io` confirmamos desde la terminal tanto la IP pública de salida como su ubicación geográfica en 🇨🇦 **Canadá**:
+
+<div align="center">
+  <img src="./img/geolocalizacion-ipinfo-canada.png" alt="Comprobación de IP pública y geolocalización en Canadá mediante curl ifconfig.me y curl ipinfo.io" width="800">
+  <p><em>Figura 8: Verificación de IP pública y geolocalización (Beauharnois, Quebec, 🇨🇦 CA) con <code>curl ifconfig.me</code> y <code>curl ipinfo.io</code>.</em></p>
+</div>
+
+| Campo (`ipinfo.io`) | Valor |
+| :--- | :--- |
+| **IP pública** | `144.217.253.149` |
+| **Hostname** | `ns541368.ip-144-217-253.net` |
+| **Ciudad / Región** | Beauharnois, Quebec |
+| **País** | 🇨🇦 `CA` (Canadá) |
+| **Proveedor / ASN** | `AS16276 OVH SAS` |
+| **Zona horaria** | `America/Toronto` |
 
 ---
 
