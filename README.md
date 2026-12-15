@@ -103,13 +103,22 @@ Una vez verificados los datos, se pulsa en **Aplicar** para guardar el perfil y 
 
 Al activar la conexión OpenVPN se producen dos cambios clave en el direccionamiento de red del equipo: cambia la **IP pública** con la que salimos a Internet y se crea una **nueva interfaz virtual** con una IP privada dentro del túnel VPN.
 
-### 1. Cambio de dirección IP pública
+### 1. Cambio de dirección IP pública (antes y después)
 
-Al consultar nuestra IP pública en Internet con la VPN activa, comprobamos que nuestra dirección real queda oculta y el tráfico sale con la IP del servidor **VPNBook CA149 (`144.217.253.149`)**, coincidiendo con la pasarela configurada en el perfil:
+Antes de activar la VPN, el equipo sale a Internet con la dirección IP pública real de la red local (**`80.31.44.195`**). Al conectar la VPN, esa dirección queda oculta y el tráfico pasa a salir con la IP del servidor **VPNBook CA149 (`144.217.253.149`)**, coincidiendo con la pasarela configurada en el perfil:
+
+#### Antes de la VPN (`80.31.44.195`)
+
+<div align="center">
+  <img src="./img/ip-publica-antes-vpn.png" alt="IP pública real del equipo antes de activar la VPN: 80.31.44.195" width="750">
+  <p><em>Figura 3: Dirección IP pública original antes de conectarse a la VPN (<code>80.31.44.195</code>).</em></p>
+</div>
+
+#### Después de la VPN (`144.217.253.149` 🇨🇦)
 
 <div align="center">
   <img src="./img/ip-publica-vpn.png" alt="Verificación de la nueva IP pública asignada por la VPN: 144.217.253.149" width="750">
-  <p><em>Figura 3: Comprobación de la IP pública de salida a través del servidor VPN 🇨🇦 (<code>144.217.253.149</code>).</em></p>
+  <p><em>Figura 4: Nueva dirección IP pública de salida a través del servidor VPN 🇨🇦 (<code>144.217.253.149</code>).</em></p>
 </div>
 
 ### 2. Comparativa antes y después en el equipo (`ip a`): `eno1` vs `tun1`
@@ -120,14 +129,14 @@ Al ejecutar `ip a` antes y después de activar la VPN, observamos cómo la inter
 
 <div align="center">
   <img src="./img/interfaz-eno1-antes-vpn.png" alt="Salida de ip a antes de activar la VPN mostrando la interfaz física eno1 con la IP 172.26.20.6/16" width="800">
-  <p><em>Figura 4: Interfaz de red local <code>eno1</code> antes de conectarse a la VPN (<code>172.26.20.6/16</code>).</em></p>
+  <p><em>Figura 5: Interfaz de red local <code>eno1</code> antes de conectarse a la VPN (<code>172.26.20.6/16</code>).</em></p>
 </div>
 
 #### Después de la VPN — Nueva interfaz virtual (`tun1`)
 
 <div align="center">
   <img src="./img/interfaz-tun1-ip.png" alt="Salida del comando ip a mostrando la interfaz virtual tun1 con la IP 10.102.129.178" width="800">
-  <p><em>Figura 5: Nueva interfaz virtual <code>tun1</code> creada por OpenVPN tras activar el túnel (<code>10.102.129.178</code>).</em></p>
+  <p><em>Figura 6: Nueva interfaz virtual <code>tun1</code> creada por OpenVPN tras activar el túnel (<code>10.102.129.178</code>).</em></p>
 </div>
 
 | Característica | Antes de la VPN (`eno1`) | Con la VPN activa (`tun1`) |
@@ -136,7 +145,7 @@ Al ejecutar `ip a` antes y después de activar la VPN, observamos cómo la inter
 | **Dirección MAC** | `f4:b5:20:40:51:a4` | Ninguna (`link/none`, trabaja en capa 3) |
 | **Dirección IPv4** | `172.26.20.6/16` (red local DHCP) | `10.102.129.178` (`peer 10.102.129.177/32`) |
 | **Dirección IPv6 Link-Local** | `fe80::f6b5:20ff:fe40:51a4/64` | `fe80::535d:7c8d:e5cf:dacb/64` |
-| **IP pública de salida** | IP pública del router/ISP local | `144.217.253.149` (🇨🇦 VPNBook Canadá) |
+| **IP pública de salida** | `80.31.44.195` (ISP local 🇪🇸) | `144.217.253.149` (🇨🇦 VPNBook Canadá) |
 
 ### 3. Pruebas de conectividad y latencia (`ping`)
 
@@ -146,14 +155,14 @@ Para comprobar tanto la **resolución DNS** como la **conectividad directa por I
 
 <div align="center">
   <img src="./img/prueba-ping-vpn.png" alt="Prueba de conectividad con ping -c 4 google.es a través de la VPN" width="800">
-  <p><em>Figura 6: Resultado de <code>ping -c 4 google.es</code> con la VPN 🇨🇦 activa.</em></p>
+  <p><em>Figura 7: Resultado de <code>ping -c 4 google.es</code> con la VPN 🇨🇦 activa.</em></p>
 </div>
 
 #### b) Conectividad directa por dirección IP (`1.1.1.1`)
 
 <div align="center">
   <img src="./img/prueba-ping-1111.png" alt="Prueba de conectividad con ping -c 4 1.1.1.1 a través de la VPN" width="800">
-  <p><em>Figura 7: Resultado de <code>ping -c 4 1.1.1.1</code> (Cloudflare DNS) con la VPN 🇨🇦 activa.</em></p>
+  <p><em>Figura 8: Resultado de <code>ping -c 4 1.1.1.1</code> (Cloudflare DNS) con la VPN 🇨🇦 activa.</em></p>
 </div>
 
 | Destino | Paquetes (Env. / Rec.) | Pérdida | Latencia (`min / avg / max`) | Observación |
@@ -170,7 +179,7 @@ Mediante `curl ifconfig.me` y `curl ipinfo.io` confirmamos desde la terminal tan
 
 <div align="center">
   <img src="./img/geolocalizacion-ipinfo-canada.png" alt="Comprobación de IP pública y geolocalización en Canadá mediante curl ifconfig.me y curl ipinfo.io" width="800">
-  <p><em>Figura 8: Verificación de IP pública y geolocalización (Beauharnois, Quebec, 🇨🇦 CA) con <code>curl ifconfig.me</code> y <code>curl ipinfo.io</code>.</em></p>
+  <p><em>Figura 9: Verificación de IP pública y geolocalización (Beauharnois, Quebec, 🇨🇦 CA) con <code>curl ifconfig.me</code> y <code>curl ipinfo.io</code>.</em></p>
 </div>
 
 | Campo (`ipinfo.io`) | Valor |
