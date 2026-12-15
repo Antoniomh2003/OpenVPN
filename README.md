@@ -95,7 +95,12 @@ Al importar el archivo `.ovpn`, NetworkManager extrae automáticamente los certi
 | **Cifrado del túnel** | `AES-256-CBC` | Cifrado simétrico definido en el perfil `.ovpn` |
 | **Interfaz virtual** | `tun` (Capa 3) | Interfaz de túnel con redirección de puerta de enlace (`redirect-gateway`) |
 
-Una vez verificados los datos, se pulsa en **Aplicar** para guardar el perfil y dejarlo listo para conectarse.
+Una vez verificados los datos, se pulsa en **Aplicar** para guardar el perfil y se activa la conexión desde el panel rápido de red de GNOME:
+
+<div align="center">
+  <img src="./img/estado-vpn-conectada-gnome.png" alt="Panel rápido de GNOME mostrando la VPN vpnbook-ca149-tcp443 activa" width="360">
+  <p><em>Figura 3: Conexión VPN <code>vpnbook-ca149-tcp443</code> activada desde el menú rápido de Ubuntu (GNOME).</em></p>
+</div>
 
 ---
 
@@ -111,14 +116,14 @@ Antes de activar la VPN, el equipo sale a Internet con la dirección IP pública
 
 <div align="center">
   <img src="./img/ip-publica-antes-vpn.png" alt="IP pública real del equipo antes de activar la VPN: 80.31.44.195" width="750">
-  <p><em>Figura 3: Dirección IP pública original antes de conectarse a la VPN (<code>80.31.44.195</code>).</em></p>
+  <p><em>Figura 4: Dirección IP pública original antes de conectarse a la VPN (<code>80.31.44.195</code>).</em></p>
 </div>
 
 #### Después de la VPN (`144.217.253.149` 🇨🇦)
 
 <div align="center">
   <img src="./img/ip-publica-vpn.png" alt="Verificación de la nueva IP pública asignada por la VPN: 144.217.253.149" width="750">
-  <p><em>Figura 4: Nueva dirección IP pública de salida a través del servidor VPN 🇨🇦 (<code>144.217.253.149</code>).</em></p>
+  <p><em>Figura 5: Nueva dirección IP pública de salida a través del servidor VPN 🇨🇦 (<code>144.217.253.149</code>).</em></p>
 </div>
 
 ### 2. Comparativa antes y después en el equipo (`ip a`): `eno1` vs `tun1`
@@ -129,14 +134,14 @@ Al ejecutar `ip a` antes y después de activar la VPN, observamos cómo la inter
 
 <div align="center">
   <img src="./img/interfaz-eno1-antes-vpn.png" alt="Salida de ip a antes de activar la VPN mostrando la interfaz física eno1 con la IP 172.26.20.6/16" width="800">
-  <p><em>Figura 5: Interfaz de red local <code>eno1</code> antes de conectarse a la VPN (<code>172.26.20.6/16</code>).</em></p>
+  <p><em>Figura 6: Interfaz de red local <code>eno1</code> antes de conectarse a la VPN (<code>172.26.20.6/16</code>).</em></p>
 </div>
 
 #### Después de la VPN — Nueva interfaz virtual (`tun1`)
 
 <div align="center">
   <img src="./img/interfaz-tun1-ip.png" alt="Salida del comando ip a mostrando la interfaz virtual tun1 con la IP 10.102.129.178" width="800">
-  <p><em>Figura 6: Nueva interfaz virtual <code>tun1</code> creada por OpenVPN tras activar el túnel (<code>10.102.129.178</code>).</em></p>
+  <p><em>Figura 7: Nueva interfaz virtual <code>tun1</code> creada por OpenVPN tras activar el túnel (<code>10.102.129.178</code>).</em></p>
 </div>
 
 | Característica | Antes de la VPN (`eno1`) | Con la VPN activa (`tun1`) |
@@ -155,14 +160,14 @@ Para comprobar tanto la **resolución DNS** como la **conectividad directa por I
 
 <div align="center">
   <img src="./img/prueba-ping-vpn.png" alt="Prueba de conectividad con ping -c 4 google.es a través de la VPN" width="800">
-  <p><em>Figura 7: Resultado de <code>ping -c 4 google.es</code> con la VPN 🇨🇦 activa.</em></p>
+  <p><em>Figura 8: Resultado de <code>ping -c 4 google.es</code> con la VPN 🇨🇦 activa.</em></p>
 </div>
 
 #### b) Conectividad directa por dirección IP (`1.1.1.1`)
 
 <div align="center">
   <img src="./img/prueba-ping-1111.png" alt="Prueba de conectividad con ping -c 4 1.1.1.1 a través de la VPN" width="800">
-  <p><em>Figura 8: Resultado de <code>ping -c 4 1.1.1.1</code> (Cloudflare DNS) con la VPN 🇨🇦 activa.</em></p>
+  <p><em>Figura 9: Resultado de <code>ping -c 4 1.1.1.1</code> (Cloudflare DNS) con la VPN 🇨🇦 activa.</em></p>
 </div>
 
 | Destino | Paquetes (Env. / Rec.) | Pérdida | Latencia (`min / avg / max`) | Observación |
@@ -179,7 +184,7 @@ Mediante `curl ifconfig.me` y `curl ipinfo.io` confirmamos desde la terminal tan
 
 <div align="center">
   <img src="./img/geolocalizacion-ipinfo-canada.png" alt="Comprobación de IP pública y geolocalización en Canadá mediante curl ifconfig.me y curl ipinfo.io" width="800">
-  <p><em>Figura 9: Verificación de IP pública y geolocalización (Beauharnois, Quebec, 🇨🇦 CA) con <code>curl ifconfig.me</code> y <code>curl ipinfo.io</code>.</em></p>
+  <p><em>Figura 10: Verificación de IP pública y geolocalización (Beauharnois, Quebec, 🇨🇦 CA) con <code>curl ifconfig.me</code> y <code>curl ipinfo.io</code>.</em></p>
 </div>
 
 | Campo (`ipinfo.io`) | Valor |
@@ -190,6 +195,21 @@ Mediante `curl ifconfig.me` y `curl ipinfo.io` confirmamos desde la terminal tan
 | **País** | 🇨🇦 `CA` (Canadá) |
 | **Proveedor / ASN** | `AS16276 OVH SAS` |
 | **Zona horaria** | `America/Toronto` |
+
+### 5. Análisis de la tabla de rutas (`ip route`)
+
+Para comprobar a nivel de enrutamiento por qué todo el tráfico de Internet sale por el túnel VPN, ejecutamos `ip route` con la conexión activa:
+
+<div align="center">
+  <img src="./img/tabla-rutas-ip-route.png" alt="Salida del comando ip route mostrando la ruta por defecto prioritaria por tun1 con metric 50" width="800">
+  <p><em>Figura 11: Tabla de enrutamiento del equipo (<code>ip route</code>) con la VPN 🇨🇦 activa.</em></p>
+</div>
+
+Las tres rutas clave que demuestran el funcionamiento del túnel son:
+
+1. **`default via 10.102.129.105 dev tun1 proto static metric 50`**: nueva ruta por defecto creada por OpenVPN (`redirect-gateway`). Al tener una **métrica menor (`50`)** que la interfaz física, toma prioridad absoluta para todo el tráfico saliente hacia Internet.
+2. **`default via 172.26.0.1 dev eno1 proto dhcp src 172.26.20.6 metric 100`**: ruta por defecto original de la red local, que se mantiene en segundo plano con menor prioridad (`metric 100`).
+3. **`144.217.253.149 via 172.26.0.1 dev eno1 proto static metric 50`**: ruta específica hacia la IP pública del servidor VPNBook saliendo por `eno1`. Es imprescindible para **evitar bucles de enrutamiento**, permitiendo que los paquetes ya cifrados del túnel lleguen al servidor VPN a través de la red física.
 
 ---
 
