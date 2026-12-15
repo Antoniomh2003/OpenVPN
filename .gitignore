@@ -1,0 +1,14 @@
+# Claves privadas y credenciales sensibles
+*.key
+*.pem
+*.p12
+*.pass
+auth.txt
+credentials.txt
+
+# Archivos temporales y del sistema
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.log
